@@ -235,6 +235,8 @@
   </article>
 </main>
 
+<audio id="track" src="music.mp3" preload="metadata" loop playsinline></audio>
+
 <div class="hud">
   <button id="music" type="button" aria-pressed="false">🎵 موسيقى</button>
   <span style="display:flex;gap:10px">
@@ -333,70 +335,31 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     else if (!raf) draw();
   });
 
-  /* ---------- gentle background music (starts only on tap) ---------- */
-  const Music = (function(){
-    let ac = null, master = null, delay = null, timer = null, idx = 0, playing = false;
-    const seq = [0, 7, 12, 7, 3, 10, 15, 10, 5, 12, 17, 12];
-    const base = 220;
-    function build(){
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      ac = new AC();
-      master = ac.createGain();
-      master.gain.value = 0;
-      master.connect(ac.destination);
-      delay = ac.createDelay(1.0);
-      delay.delayTime.value = .42;
-      const fb = ac.createGain(); fb.gain.value = .26;
-      const wet = ac.createGain(); wet.gain.value = .30;
-      delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
-      return true;
-    }
-    function note(freq, when, dur, peak, type){
-      const o = ac.createOscillator();
-      o.type = type || 'triangle';
-      o.frequency.value = freq;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, when);
-      g.gain.linearRampToValueAtTime(peak, when + .05);
-      g.gain.exponentialRampToValueAtTime(0.0008, when + dur);
-      o.connect(g); g.connect(master); g.connect(delay);
-      o.start(when); o.stop(when + dur + .05);
-    }
-    function tick(){
-      const t = ac.currentTime + .04;
-      const s = seq[idx % seq.length];
-      note(base * Math.pow(2, s / 12), t, 2.8, .16);
-      if (idx % 4 === 2) note(base * 2 * Math.pow(2, s / 12), t + .26, 1.7, .05, 'sine');
-      if (idx % 6 === 0) note(base / 2, t, 5.5, .06, 'sine');
-      idx++;
-    }
-    return {
-      toggle: function(){
-        if (!ac && !build()) return false;
-        if (!playing){
-          ac.resume();
-          master.gain.cancelScheduledValues(ac.currentTime);
-          master.gain.linearRampToValueAtTime(.85, ac.currentTime + 1.6);
-          tick();
-          timer = setInterval(tick, 720);
-          playing = true;
-        } else {
-          master.gain.cancelScheduledValues(ac.currentTime);
-          master.gain.linearRampToValueAtTime(0, ac.currentTime + .6);
-          clearInterval(timer); timer = null;
-          playing = false;
-        }
-        return playing;
-      },
-      isPlaying: function(){ return playing; }
-    };
-  })();
+  /* ---------- optional music (music.mp3 in the repo) ---------- */
+  const track = document.getElementById('track');
+  let musicReady = false;
+
+  function refreshMusicBtn(){
+    if (musicReady && opened) musicBtn.classList.add('show');
+    else musicBtn.classList.remove('show');
+  }
+  ['loadedmetadata','canplay','canplaythrough'].forEach(function(ev){
+    track.addEventListener(ev, function(){ musicReady = true; refreshMusicBtn(); });
+  });
+  track.addEventListener('error', function(){ musicReady = false; musicBtn.classList.remove('show'); });
 
   musicBtn.addEventListener('click', function(){
-    const on = Music.toggle();
-    musicBtn.textContent = on ? '⏸ إيقاف الموسيقى' : '🎵 موسيقى';
-    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!musicReady) return;
+    if (track.paused){
+      const p = track.play();
+      if (p && p.catch) p.catch(function(){});
+      musicBtn.textContent = '\u23F8 \u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649';
+      musicBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      track.pause();
+      musicBtn.textContent = '\uD83C\uDFB5 \u0645\u0648\u0633\u064A\u0642\u0649';
+      musicBtn.setAttribute('aria-pressed', 'false');
+    }
   });
 
   /* ---------- the letter ---------- */
@@ -489,7 +452,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     steps.forEach(show);
     skipBtn.classList.add('hide');
     replayBtn.classList.add('show');
-    musicBtn.classList.add('show');
+    refreshMusicBtn();
     if (!instant) scrollTo({ top: document.body.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
   }
 
@@ -497,7 +460,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     if (opened) return;
     opened = true;
     envelope.classList.add('opening');
-    musicBtn.classList.add('show');
+    refreshMusicBtn();
     if (reduced){
       envelope.classList.add('gone');
       letter.classList.add('open');
