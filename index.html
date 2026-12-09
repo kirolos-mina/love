@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-font="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,9 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&family=Cairo:wght@300;600&display=swap" rel="stylesheet">
 <style>
   :root{
+    --letter-font:'Amiri','Noto Naskh Arabic',serif;
     --sky-1:#fde7ee;
     --sky-2:#fbe0e8;
     --sky-3:#fff4ec;
@@ -32,12 +33,18 @@
   body{
     background:var(--sky-2);
     color:var(--ink);
-    font-family:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+    font-family:var(--letter-font);
     min-height:100dvh;
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
   }
+  html[data-font="modern"]{--letter-font:'Tajawal','Cairo',sans-serif}
+  html[data-font="modern"] .ln{line-height:1.85;font-size:clamp(18px,4.9vw,21px);letter-spacing:0}
+  html[data-font="modern"] .ln.solo{font-size:clamp(24px,6.6vw,30px)}
+  html[data-font="modern"] .ps-note .q{font-size:clamp(19px,5.1vw,23px);line-height:1.7}
+  html[data-font="modern"] .ps-note .hint .ln{font-size:clamp(14px,3.7vw,16px);line-height:1.7}
+
   .sky{position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
       radial-gradient(60% 40% at 18% 8%, rgba(255,214,225,.95), transparent 70%),
@@ -55,41 +62,62 @@
 
   /* ---------- envelope ---------- */
   .envelope{
-    position:relative;width:min(84vw,330px);aspect-ratio:1.62/1;
+    position:relative;width:min(88vw,352px);aspect-ratio:1.58/1;
     margin:0 auto;border:0;padding:0;cursor:pointer;
     background:none;font:inherit;color:inherit;
     transition:opacity .7s ease, transform .7s ease;
-    filter:drop-shadow(0 24px 34px rgba(176,86,110,.30));
+    filter:drop-shadow(0 16px 20px rgba(168,86,108,.20));
+  }
+  .env-shadow{
+    position:absolute;left:7%;right:7%;bottom:-22px;height:24px;border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(150,60,85,.42), rgba(150,60,85,0) 72%);
+    filter:blur(7px);pointer-events:none;
   }
   .env-body{
-    position:absolute;inset:0;border-radius:6px;
-    background:linear-gradient(160deg,#fff6e8,#f8e9d4 72%,#f1dfc6);
-    box-shadow:inset 0 0 0 1px rgba(170,130,100,.35), inset 0 -18px 30px -20px rgba(150,110,80,.35);
+    position:absolute;inset:0;border-radius:5px;
+    background:linear-gradient(168deg,#fffaf0 0%,#f9ecd8 55%,#efdcbf 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(186,148,110,.45),
+      inset 0 -16px 24px -20px rgba(150,110,70,.5);
   }
   .env-body::before{
-    content:"";position:absolute;inset:0;border-radius:6px;
+    content:"";position:absolute;inset:0;border-radius:5px;
     background:
-      linear-gradient(160deg, transparent 49.6%, rgba(176,140,105,.30) 49.8%, transparent 50.2%),
-      linear-gradient(-160deg, transparent 49.6%, rgba(176,140,105,.30) 49.8%, transparent 50.2%);
+      linear-gradient(157deg, transparent 49.55%, rgba(180,142,102,.40) 49.85%, transparent 50.15%),
+      linear-gradient(-157deg, transparent 49.55%, rgba(180,142,102,.40) 49.85%, transparent 50.15%);
+  }
+  .env-body::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 5px 5px;
+    background:linear-gradient(180deg, rgba(186,148,110,.28), rgba(186,148,110,0));
   }
   .env-flap{
-    position:absolute;left:0;right:0;top:0;height:58%;
-    background:linear-gradient(180deg,#fbeedb,#f1e0c8);
+    position:absolute;left:0;right:0;top:0;height:60%;
+    background:linear-gradient(178deg,#fffdf6,#f7e8d2 68%,#f0ddc0);
     clip-path:polygon(0 0,100% 0,50% 100%);
     transform-origin:top center;
     transition:transform 1s cubic-bezier(.5,.05,.3,1), opacity .8s ease;
-    box-shadow:0 6px 10px -8px rgba(140,105,70,.55);
+    filter:drop-shadow(0 3px 5px rgba(150,110,70,.28));
+  }
+  .env-flap::after{
+    content:"";position:absolute;inset:0;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(214,178,136,.16));
   }
   .env-seal{
-    position:absolute;left:50%;top:52%;width:64px;height:64px;margin:-32px 0 0 -32px;
+    position:absolute;left:50%;top:53%;width:68px;height:68px;margin:-34px 0 0 -34px;
     border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(circle at 34% 26%, #d15443, var(--wax) 45%, var(--wax-dark) 100%);
-    box-shadow:0 8px 16px -6px rgba(120,30,20,.55), inset 0 -2px 6px rgba(0,0,0,.28), inset 0 2px 4px rgba(255,255,255,.35);
+    background:radial-gradient(circle at 34% 26%, #d65946, var(--wax) 46%, var(--wax-dark) 100%);
+    box-shadow:
+      0 9px 16px -7px rgba(120,30,20,.65),
+      0 0 0 7px rgba(189,58,46,.10),
+      inset 0 -2px 6px rgba(0,0,0,.26),
+      inset 0 2px 4px rgba(255,255,255,.38);
     transition:transform .5s cubic-bezier(.3,1.4,.5,1), opacity .5s ease;
   }
-  .env-seal svg{width:34px;height:34px}
+  .env-seal svg{width:36px;height:36px}
   .env-hint{
-    position:absolute;left:0;right:0;bottom:-46px;margin:0;text-align:center;
+    position:absolute;left:0;right:0;bottom:-52px;margin:0;text-align:center;
     font-family:'Cairo',sans-serif;font-weight:600;font-size:14px;letter-spacing:.2px;
     color:#9c6270;
     animation:breathe 3.6s ease-in-out infinite;
@@ -100,6 +128,7 @@
   .envelope.opening .env-flap{transform:rotateX(-172deg);opacity:.25}
   .envelope.opening .env-hint{opacity:0;animation:none}
   .envelope.gone{opacity:0;transform:translateY(-18px) scale(.94);pointer-events:none;position:absolute}
+  .envelope.gone .env-shadow{opacity:0}
 
   /* ---------- letter ---------- */
   .letter{
@@ -140,7 +169,7 @@
     text-align:center;font-size:clamp(26px,7.4vw,34px);line-height:1.5;
     color:var(--ink-soft);
   }
-  .js .ln{clip-path:inset(0 0 0 100%);transition:clip-path .95s cubic-bezier(.42,.04,.22,1), transform .8s ease}
+  .js .ln{clip-path:inset(0 0 0 100%);transition:clip-path .48s cubic-bezier(.42,.04,.22,1), transform .4s ease}
   .js .ln.in{clip-path:inset(0 0 0 0);transform:none}
 
   .ps-box{display:flex;flex-direction:column}
@@ -157,9 +186,9 @@
     color:var(--rose-ink);font-weight:700;
     clip-path:inset(0 0 0 0);transform:translateY(3px);
   }
-  .js .ps-note .q{clip-path:inset(0 0 0 100%);transition:clip-path 1.05s cubic-bezier(.42,.04,.22,1), transform .8s ease}
+  .js .ps-note .q{clip-path:inset(0 0 0 100%);transition:clip-path .55s cubic-bezier(.42,.04,.22,1), transform .4s ease}
   .js .ps-note .q.in{clip-path:inset(0 0 0 0);transform:none}
-  .js .ps-note{opacity:0;transition:opacity .7s ease}
+  .js .ps-note{opacity:0;transition:opacity .4s ease}
   .js .ps-note.in{opacity:1}
 
   .seal-mark{
@@ -205,6 +234,7 @@
 
 <main>
   <button class="envelope" id="envelope" type="button" aria-label="افتح الجواب">
+    <span class="env-shadow"></span>
     <span class="env-body"></span>
     <span class="env-flap"></span>
     <span class="env-seal" aria-hidden="true">
@@ -296,13 +326,13 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     return {
       x: Math.random() * W,
       y: initial ? Math.random() * H : H + 30 * DPR,
-      s: (7 + Math.random() * 15) * DPR,
-      vy: (.20 + Math.random() * .45) * DPR,
+      s: (14 + Math.random() * 22) * DPR,
+      vy: (.28 + Math.random() * .55) * DPR,
       vx: (Math.random() - .5) * .18 * DPR,
       rot: (Math.random() - .5) * .5,
       vr: (Math.random() - .5) * .0014,
-      a: .12 + Math.random() * .22,
-      warm: Math.random() < .3
+      a: .30 + Math.random() * .32,
+      warm: Math.random() < .35
     };
   }
   function draw(){
@@ -314,7 +344,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
-      ctx.fillStyle = p.warm ? 'rgba(233,142,96,' + p.a + ')' : 'rgba(226,86,124,' + p.a + ')';
+      ctx.fillStyle = p.warm ? 'rgba(240,138,74,' + p.a + ')' : 'rgba(226,64,110,' + p.a + ')';
       heartPath(ctx, p.s);
       ctx.fill();
       ctx.restore();
@@ -324,7 +354,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
   function startHearts(){
     size();
     parts = [];
-    const n = innerWidth < 420 ? 18 : 26;
+    const n = innerWidth < 420 ? 22 : 30;
     for (let i = 0; i < n; i++) parts.push(spawn(true));
     if (!raf) draw();
   }
@@ -436,11 +466,11 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     build();
     skipBtn.classList.remove('hide');
     if (reduced){ finish(true); return; }
-    let t = 520;
+    let t = 320;
     steps.forEach(function(step){
       timers.push(setTimeout(function(){ show(step); nudge(); }, t));
-      t += step.kind === 'ps' ? 1500 : (step.kind === 'seal' ? 800 : 690);
-      if (step.gap) t += 340;
+      t += step.kind === 'ps' ? 760 : (step.kind === 'seal' ? 520 : 330);
+      if (step.gap) t += 170;
     });
     timers.push(setTimeout(function(){ finish(false); }, t + 300));
   }
