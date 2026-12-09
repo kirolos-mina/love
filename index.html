@@ -268,6 +268,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
       para.forEach(function(line){
         const p = el('p', 'ln' + (HAS_LETTER.test(line) ? '' : ' solo'), line);
         box.appendChild(p);
+        p.style.display = 'none';
         steps.push({ node: p, kind: 'line' });
       });
       steps[steps.length - 1].gap = true;
@@ -281,6 +282,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
       card.appendChild(hint);
       card.appendChild(ask);
       psWrap.appendChild(card);
+      card.style.display = 'none';
       steps.push({ node: card, ask: ask, hints: hint.children, kind: 'ps' });
     });
 
@@ -290,12 +292,18 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     LETTER.closing.forEach(function(line){
       const p = el('p', 'ln', line);
       closeBox.appendChild(p);
+      p.style.display = 'none';
       steps.push({ node: p, kind: 'line' });
     });
+    sealMark.style.display = 'none';
     steps.push({ node: sealMark, kind: 'seal' });
   }
 
   function show(step){
+    if (step.node.style.display === 'none'){
+      step.node.style.display = '';
+      void step.node.offsetHeight;
+    }
     step.node.classList.add('in');
     if (step.hints) Array.prototype.forEach.call(step.hints, function(h){ h.classList.add('in'); });
     if (step.ask) step.ask.classList.add('in');
