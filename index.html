@@ -212,7 +212,6 @@
     <span class="crease c1" aria-hidden="true"></span>
     <span class="crease c2" aria-hidden="true"></span>
     <div class="stream" id="stream"></div>
-    <div id="ps"></div>
     <div class="seal-mark" id="sealmark" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M12 21s-7.4-4.5-9.2-9.1C1.3 8.1 3.5 4.9 6.8 4.9c2 0 3.5 1.1 4.2 2.4l1 1.8 1-1.8c.7-1.3 2.2-2.4 4.2-2.4 3.3 0 5.5 3.2 4 7C19.4 16.5 12 21 12 21z"/></svg>
     </div>
@@ -240,7 +239,6 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
   const envelope = document.getElementById('envelope');
   const letter = document.getElementById('letter');
   const stream = document.getElementById('stream');
-  const psWrap = document.getElementById('ps');
   const sealMark = document.getElementById('sealmark');
   const skipBtn = document.getElementById('skip');
   const replayBtn = document.getElementById('replay');
@@ -257,7 +255,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
 
   function build(){
     stream.innerHTML = '';
-    psWrap.innerHTML = '';
+    const psWrap = el('div', 'ps-box');
     sealMark.classList.remove('in');
     replayBtn.classList.remove('show');
     steps = [];
@@ -273,6 +271,8 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
       });
       steps[steps.length - 1].gap = true;
     });
+
+    stream.appendChild(psWrap);
 
     LETTER.questions.forEach(function(q){
       const card = el('div', 'ps-note');
