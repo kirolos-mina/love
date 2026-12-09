@@ -226,6 +226,27 @@
     .js .ps-note,.seal-mark{opacity:1;transform:none;transition:none}
     .env-hint{animation:none}
   }
+
+  /* ---------- الصور داخل الرسالة ---------- */
+  .gallery{display:flex;flex-direction:column;gap:14px;margin:.55em 0 .2em;width:100%}
+  .gallery figure{
+    margin:0;position:relative;border-radius:16px;overflow:hidden;cursor:zoom-in;
+    background:rgba(255,255,255,.6);
+    border:1px solid rgba(168,86,108,.16);
+    box-shadow:0 10px 22px rgba(150,70,95,.16), inset 0 1px 0 rgba(255,255,255,.7);
+    opacity:0;transform:translateY(10px) scale(.985);
+    transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.3,1);
+  }
+  .gallery figure.in{opacity:1;transform:none}
+  .gallery img{display:block;width:100%;height:auto;max-height:66vh;object-fit:cover}
+
+  .lightbox{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(38,14,24,.9);opacity:0;pointer-events:none;
+    transition:opacity .28s ease;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .lightbox.show{opacity:1;pointer-events:auto}
+  .lightbox img{max-width:94vw;max-height:84vh;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 </style>
 </head>
 <body class="no-js">
@@ -267,6 +288,8 @@
 
 <audio id="track" loop playsinline preload="auto"></audio>
 
+<div class="lightbox" id="lightbox" aria-hidden="true"><img id="lightbox-img" alt=""></div>
+
 <div class="hud">
   <button id="music" type="button" aria-pressed="false">🎵 موسيقى</button>
   <span style="display:flex;gap:10px">
@@ -277,12 +300,85 @@
 
 <script>
 /* ============================================================
-   النص: كل الكلام هنا وبس. عدّل السطور جوه كل مصفوفة.
-   opening   = الرسالة قبل الأسئلة
-   questions = الأسئلة (hint = السطور اللي قبل السؤال، ask = السؤال نفسه)
-   closing   = الخاتمة
+   ١) النص الافتراضي: بيظهر بس لو content.json مش موجود أو فيه غلط.
+   عدّل الكلام من content.json مش من هنا.
    ============================================================ */
-const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كبيرة في قلبي بشكل مش عادي 💖"], ["وبعتبرك اختي وصحبتي وحببتي وبنتي 💫", "وإنتِ أول حد بروحله لما أكون مضايق 💖"], ["منذ أن عرفتك… وحتى الآن 🤍"], ["وأنا على يقين إني عمري ما هحب حد بنفس العمق ده 💖", "ولا بنفس الإحساس اللي جوايا ناحيتك 🥺✨"], ["حاسة إن مفيش حد هيكون ليه نفس المكانة في قلبي", "ولا نفس القرب اللي بقيتي فيه 🤍💫"], ["ومن يوم ما دخلتي حياتي…", "وأنتِ لحد دلوقتي أفضل حاجة حصلتلي 💖👑"], ["وعايز أقولك حاجة من قلبي بجد 🤍"], ["إنتِ مش مجرد حد في حياتي…", "إنتِ من الحاجات اللي مينفعش تبقى مجرد ذكرى 💖"], ["وجودك في حياتي بيفرق معايا وبيصلّح حاجات كتير جوايا 🥺✨", "وغيابك أكيد هيفرق معايا بشكل كبير 🤍"], ["علشان كده… بحب وجودك يفضل دايمًا في حياتي 🌸💖"]], "questions": [{"hint": ["وقبل ما أختم كلامي… 🤍", "عايز أسألك سؤال صغير كده 😅💭"], "ask": "متى آخر مرة حسّيتي إنك محظوظة عشاني؟ 💖👀"}, {"hint": ["وكمان سؤال على السريع كده 😂💭"], "ask": "إنتِ حلوة كده… إزاي؟ 😍💖"}], "closing": ["معلش يمكن الرسالة كبيرة شوية 😅💖", "بس طلعت كل اللي جوايا…", "وانتي تستاهلي دا كله وأكتر بكثير 🤍👑✨"]};
+const DEFAULT_LETTER = {"message": ["🤍", "والحد اللي ليه مكانة كبيرة في قلبي بشكل مش عادي 💖", "وبعتبرك اختي وصحبتي وحببتي وبنتي 💫", "وإنتِ أول حد بروحله لما أكون مضايق 💖", "منذ أن عرفتك… وحتى الآن 🤍", "وأنا على يقين إني عمري ما هحب حد بنفس العمق ده 💖", "ولا بنفس الإحساس اللي جوايا ناحيتك 🥺✨", "حاسة إن مفيش حد هيكون ليه نفس المكانة في قلبي", "ولا نفس القرب اللي بقيتي فيه 🤍💫", "ومن يوم ما دخلتي حياتي…", "وأنتِ لحد دلوقتي أفضل حاجة حصلتلي 💖👑", "وعايز أقولك حاجة من قلبي بجد 🤍", "إنتِ مش مجرد حد في حياتي…", "إنتِ من الحاجات اللي مينفعش تبقى مجرد ذكرى 💖", "وجودك في حياتي بيفرق معايا وبيصلّح حاجات كتير جوايا 🥺✨", "وغيابك أكيد هيفرق معايا بشكل كبير 🤍", "علشان كده… بحب وجودك يفضل دايمًا في حياتي 🌸💖"], "questions": [{"hint": ["وقبل ما أختم كلامي… 🤍", "عايز أسألك سؤال صغير كده 😅💭"], "ask": "متى آخر مرة حسّيتي إنك محظوظة عشاني؟ 💖👀"}, {"hint": ["وكمان سؤال على السريع كده 😂💭"], "ask": "إنتِ حلوة كده… إزاي؟ 😍💖"}], "closing": ["معلش يمكن الرسالة كبيرة شوية 😅💖", "بس طلعت كل اللي جوايا…", "وانتي تستاهلي دا كله وأكتر بكثير 🤍👑✨"], "images": [], "song": "song.mp3"};
+
+/* ============================================================
+   ٢) المحتوى بييجي من content.json — لو الملف ناقص أو فيه غلط
+   الصفحة بترجع للنص الافتراضي بدل ما تبوظ.
+   ============================================================ */
+let letterCfg = DEFAULT_LETTER;
+let contentReady = false;
+let waitingWrite = false;
+
+function normalizeContent(raw){
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+
+  function toLines(v){
+    if (typeof v === 'string') return v.split(/\r?\n/);
+    if (!Array.isArray(v)) return null;
+    const out = [];
+    v.forEach(function(x){
+      if (typeof x === 'string') out.push(x);
+      else if (typeof x === 'number') out.push(String(x));
+    });
+    return out;
+  }
+
+  function toQuestions(v){
+    if (!Array.isArray(v)) return [];
+    const out = [];
+    v.forEach(function(q){
+      if (typeof q === 'string'){
+        if (q.trim()) out.push({ hint: [], ask: q });
+        return;
+      }
+      if (!q || typeof q !== 'object') return;
+      let ask = (typeof q.ask === 'string') ? q.ask : (typeof q.q === 'string' ? q.q : '');
+      if (!ask.trim()) return;
+      let hint = q.hint;
+      if (typeof hint === 'string') hint = [hint];
+      if (!Array.isArray(hint)) hint = [];
+      out.push({ hint: hint.filter(function(h){ return typeof h === 'string'; }), ask: ask });
+    });
+    return out;
+  }
+
+  const msg = toLines(raw.message);
+  if (!msg || !msg.some(function(s){ return s.trim(); })) return null;
+
+  const imgs = Array.isArray(raw.images)
+    ? raw.images.filter(function(s){ return typeof s === 'string' && s.trim(); })
+    : [];
+  const song = (typeof raw.song === 'string' && raw.song.trim()) ? raw.song.trim() : 'song.mp3';
+
+  return {
+    message: msg,
+    questions: toQuestions(raw.questions),
+    closing: toLines(raw.closing) || [],
+    images: imgs,
+    song: song
+  };
+}
+
+function loadContent(cb){
+  let settled = false;
+  function done(cfg){
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    cb(cfg || DEFAULT_LETTER);
+  }
+  const timer = setTimeout(function(){ done(DEFAULT_LETTER); }, 3500);
+  try{
+    fetch('content.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(raw){ done(normalizeContent(raw)); })
+      .catch(function(){ done(DEFAULT_LETTER); });
+  } catch(e){ done(DEFAULT_LETTER); }
+}
 /* ============================================================ */
 
 (function(){
@@ -298,6 +394,22 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
   const replayBtn = document.getElementById('replay');
   const musicBtn = document.getElementById('music');
   const HAS_LETTER = /[\u0620-\u064A]/;
+
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  function openLightbox(src){
+    if (!lightbox || !lightboxImg || !src) return;
+    lightboxImg.src = src;
+    lightbox.classList.add('show');
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+  if (lightbox){
+    lightbox.addEventListener('click', function(){
+      lightbox.classList.remove('show');
+      lightbox.setAttribute('aria-hidden', 'true');
+      setTimeout(function(){ lightboxImg.removeAttribute('src'); }, 320);
+    });
+  }
 
   let steps = [], timers = [], opened = false, done = false;
 
@@ -394,18 +506,11 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
 
   const SONG_PARTS = 6;
 
-  function loadSong(cb){
-    if (songState === 'ready'){ if (cb) cb(true); return; }
-    if (songState === 'error'){ if (cb) cb(false); return; }
-    if (cb) songWaiters.push(cb);
-    if (songState === 'loading') return;
-    songState = 'loading';
+  /* الأغنية: بنجرّب ملف song.mp3 الأول (ملف عادي تقدر تبدّله من GitHub)،
+     ولو مش موجود أو باظ بنرجع للأجزاء القديمة song1..6.js.
+     لو الاتنين مش موجودين الصفحة بتشتغل عادي من غير صوت. */
+  function loadParts(settle){
     let left = SONG_PARTS, dead = false;
-    function settle(ok){
-      const w = songWaiters; songWaiters = [];
-      w.forEach(function(f){ try{ f(ok); }catch(e){} });
-      if (ok) paintMusicBtn(); else musicBtn.classList.remove('show');
-    }
     function done(){
       if (dead) return;
       try{
@@ -414,21 +519,53 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
         window.SONG_PARTS = null;
         if (b64.length < 1000) throw new Error('no data');
         track.src = URL.createObjectURL(decodeSong(b64));
-        songState = 'ready';
-      } catch(e){ songState = 'error'; }
-      settle(songState === 'ready');
+        settle(true);
+      } catch(e){ settle(false); }
     }
     for (let i = 1; i <= SONG_PARTS; i++){
       const s = document.createElement('script');
       s.src = 'song' + i + '.js';
       s.async = true;
       s.onload = function(){ if (--left === 0) done(); };
-      s.onerror = function(){
-        if (dead) return;
-        dead = true; songState = 'error'; settle(false);
-      };
+      s.onerror = function(){ if (dead) return; dead = true; settle(false); };
       document.head.appendChild(s);
     }
+  }
+
+  function loadSong(cb){
+    if (songState === 'ready'){ if (cb) cb(true); return; }
+    if (songState === 'error'){ if (cb) cb(false); return; }
+    if (cb) songWaiters.push(cb);
+    if (songState === 'loading') return;
+    songState = 'loading';
+
+    let settled = false;
+    function settle(ok){
+      if (settled) return;
+      settled = true;
+      songState = ok ? 'ready' : 'error';
+      const w = songWaiters; songWaiters = [];
+      w.forEach(function(f){ try{ f(ok); }catch(e){} });
+      if (ok) paintMusicBtn(); else musicBtn.classList.remove('show');
+    }
+
+    const src = (letterCfg && letterCfg.song) || 'song.mp3';
+    const timer = setTimeout(function(){ fallback(); }, 8000);
+
+    function cleanup(){
+      clearTimeout(timer);
+      track.removeEventListener('canplay', onOk);
+      track.removeEventListener('error', onErr);
+    }
+    function onOk(){ cleanup(); settle(true); }
+    function onErr(){ fallback(); }
+    function fallback(){ cleanup(); loadParts(settle); }
+
+    track.addEventListener('canplay', onOk);
+    track.addEventListener('error', onErr);
+    track.preload = 'auto';
+    track.src = src;
+    try{ track.load(); }catch(e){}
   }
 
   function fadeIn(){
@@ -489,21 +626,41 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     replayBtn.classList.remove('show');
     steps = [];
 
-    LETTER.opening.forEach(function(para){
-      const box = el('div', 'para');
-      stream.appendChild(box);
-      para.forEach(function(line){
-        const p = el('p', 'ln' + (HAS_LETTER.test(line) ? '' : ' solo'), line);
-        box.appendChild(p);
-        p.style.display = 'none';
-        steps.push({ node: p, kind: 'line' });
+    const msgBox = el('div', 'para');
+    stream.appendChild(msgBox);
+    letterCfg.message.forEach(function(line){
+      const txt = (line == null ? '' : String(line));
+      if (!txt.trim()) return;
+      const p = el('p', 'ln' + (HAS_LETTER.test(txt) ? '' : ' solo'), txt);
+      msgBox.appendChild(p);
+      p.style.display = 'none';
+      steps.push({ node: p, kind: 'line' });
+    });
+    if (steps.length) steps[steps.length - 1].gap = true;
+
+    /* الصور: بتظهر بعد الكلام وقبل الأسئلة */
+    if (letterCfg.images.length){
+      const gal = el('div', 'gallery');
+      stream.appendChild(gal);
+      letterCfg.images.forEach(function(src){
+        const fig = el('figure', 'photo');
+        const im = new Image();
+        im.alt = '';
+        im.decoding = 'async';
+        im.onerror = function(){ if (fig.parentNode) fig.parentNode.removeChild(fig); };
+        im.src = src;
+        fig.appendChild(im);
+        fig.addEventListener('click', function(){ openLightbox(src); });
+        gal.appendChild(fig);
+        fig.style.display = 'none';
+        steps.push({ node: fig, kind: 'photo' });
       });
       steps[steps.length - 1].gap = true;
-    });
+    }
 
     const psBox = el('div', 'ps-box');
     stream.appendChild(psBox);
-    LETTER.questions.forEach(function(q){
+    letterCfg.questions.forEach(function(q){
       const card = el('div', 'ps-note');
       const hint = el('p', 'hint');
       q.hint.forEach(function(h){ hint.appendChild(el('span', 'ln', h)); });
@@ -518,7 +675,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     const closeBox = el('div', 'para');
     closeBox.style.marginTop = '1.5em';
     stream.appendChild(closeBox);
-    LETTER.closing.forEach(function(line){
+    letterCfg.closing.forEach(function(line){
       const p = el('p', 'ln', line);
       closeBox.appendChild(p);
       p.style.display = 'none';
@@ -545,13 +702,14 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
 
   function startWriting(){
     if (done) return;
+    if (!contentReady){ waitingWrite = true; return; }
     build();
     skipBtn.classList.remove('hide');
     if (reduced){ finish(true); return; }
     let t = 320;
     steps.forEach(function(step){
       timers.push(setTimeout(function(){ show(step); nudge(); }, t));
-      t += step.kind === 'ps' ? 760 : (step.kind === 'seal' ? 520 : 330);
+      t += step.kind === 'ps' ? 760 : (step.kind === 'photo' ? 430 : (step.kind === 'seal' ? 520 : 330));
       if (step.gap) t += 170;
     });
     timers.push(setTimeout(function(){ finish(false); }, t + 300));
@@ -595,8 +753,15 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     setTimeout(startWriting, reduced ? 0 : 320);
   });
 
-  build();
   if (!reduced) startHearts();
+
+  loadContent(function(cfg){
+    letterCfg = cfg;
+    contentReady = true;
+    build();
+    if (waitingWrite){ waitingWrite = false; startWriting(); }
+  });
+
   if (reduced) { opened = true; envelope.classList.add('gone'); letter.classList.add('open'); startWriting(); }
   else if (location.hash === '#read') openEnvelope();
 })();
