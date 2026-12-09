@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171310">
+<meta name="robots" content="noindex, nofollow">
+<title>رسالة ليك 🤍</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="رسالة ليك 🤍">
+<meta property="og:description" content="في جواب مستنيك، افتحه 🤍">
+<meta property="og:image" content="https://kirolos-mina.github.io/love/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk:#171310;
+    --paper:#f8f1e2;
+    --paper-edge:#e7dcc6;
+    --ink:#2b221c;
+    --ink-soft:#4a3b31;
+    --rose-ink:#93304a;
+    --rose-ink-soft:#a9485f;
+    --cream:#f6ead2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:var(--desk)}
+  body{
+    background:var(--desk);
+    color:var(--ink);
+    font-family:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .desk{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(70% 45% at 50% -6%, rgba(255,214,160,.13), transparent 70%),
+      radial-gradient(55% 40% at 88% 92%, rgba(190,120,80,.10), transparent 72%),
+      radial-gradient(60% 45% at 6% 80%, rgba(150,110,80,.08), transparent 72%),
+      linear-gradient(180deg,#1b1613 0%,#171310 55%,#120f0d 100%);
+  }
+  .desk::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);}
+
+  main{position:relative;z-index:1;display:flex;justify-content:center;
+    padding:clamp(18px,4vw,44px) 12px calc(96px + env(safe-area-inset-bottom));}
+
+  /* ---------- envelope ---------- */
+  .envelope{
+    position:relative;width:min(84vw,330px);aspect-ratio:1.62/1;
+    margin:clamp(28px,12vh,110px) auto 0;border:0;padding:0;cursor:pointer;
+    background:none;font:inherit;color:inherit;
+    transition:opacity .7s ease, transform .7s ease;
+    filter:drop-shadow(0 26px 40px rgba(0,0,0,.55));
+  }
+  .env-body{
+    position:absolute;inset:0;border-radius:6px;
+    background:linear-gradient(160deg,#fbf5e8,#efe4cd 70%,#e6d9bf);
+    box-shadow:inset 0 0 0 1px rgba(120,95,70,.18), inset 0 -18px 30px -20px rgba(120,90,60,.35);
+  }
+  .env-body::before{
+    content:"";position:absolute;inset:0;border-radius:6px;
+    background:
+      linear-gradient(160deg, transparent 49.6%, rgba(140,110,80,.22) 49.8%, transparent 50.2%),
+      linear-gradient(-160deg, transparent 49.6%, rgba(140,110,80,.22) 49.8%, transparent 50.2%);
+  }
+  .env-flap{
+    position:absolute;left:0;right:0;top:0;height:58%;
+    background:linear-gradient(180deg,#f3e9d6,#e8dbc2);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;
+    transition:transform 1s cubic-bezier(.5,.05,.3,1), opacity .8s ease;
+    box-shadow:0 6px 10px -8px rgba(90,65,40,.6);
+  }
+  .env-seal{
+    position:absolute;left:50%;top:52%;width:60px;height:60px;margin:-30px 0 0 -30px;
+    border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 34% 28%, #c85166, #8e2338 72%);
+    box-shadow:0 6px 14px -6px rgba(80,20,30,.9), inset 0 -2px 6px rgba(0,0,0,.35), inset 0 2px 4px rgba(255,255,255,.25);
+    transition:transform .5s cubic-bezier(.3,1.4,.5,1), opacity .5s ease;
+  }
+  .env-seal svg{width:26px;height:26px;fill:rgba(255,238,225,.92)}
+  .env-hint{
+    position:absolute;left:0;right:0;bottom:-46px;margin:0;text-align:center;
+    font-family:'Cairo',sans-serif;font-weight:300;font-size:14px;letter-spacing:.2px;
+    color:rgba(246,234,210,.62);
+    animation:breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.5}50%{opacity:.95}}
+  .envelope:active{transform:scale(.985)}
+
+  .envelope.opening .env-seal{transform:scale(.3) rotate(-18deg);opacity:0}
+  .envelope.opening .env-flap{transform:rotateX(-172deg);opacity:.25}
+  .envelope.opening .env-hint{opacity:0;animation:none}
+  .envelope.gone{opacity:0;transform:translateY(-18px) scale(.94);pointer-events:none;position:absolute}
+
+  /* ---------- letter ---------- */
+  .letter{
+    position:relative;width:100%;max-width:560px;
+    padding:clamp(26px,6vw,42px) clamp(20px,5.4vw,34px) clamp(30px,7vw,44px);
+    border-radius:3px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 9%),
+      repeating-linear-gradient(90deg, rgba(130,100,70,.028) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, rgba(130,100,70,.024) 0 1px, transparent 1px 5px),
+      var(--paper);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.8) inset,
+      0 0 0 1px rgba(120,95,70,.16),
+      0 34px 60px -34px rgba(0,0,0,.85);
+    opacity:0;transform:translateY(34px) scale(.965);
+    transition:opacity .85s ease, transform .85s cubic-bezier(.2,.75,.25,1);
+    overflow:hidden;
+  }
+  .letter.open{opacity:1;transform:none}
+  .crease{position:absolute;left:0;right:0;height:14px;pointer-events:none;
+    background:linear-gradient(180deg, rgba(120,90,60,.16), rgba(120,90,60,.02));
+    transition:opacity 1.3s ease .25s}
+  .crease.c1{top:33%}
+  .crease.c2{top:66%;transform:rotate(180deg)}
+  .letter.open .crease{opacity:0}
+
+  .stream{display:flex;flex-direction:column;gap:1.05em}
+  .para{margin:0;display:flex;flex-direction:column;gap:.16em}
+  .ln{
+    margin:0;font-size:clamp(19px,5.05vw,22px);line-height:1.95;
+    color:var(--ink);
+    clip-path:inset(0 0 0 0);
+    transform:translateY(3px);
+  }
+  .ln.solo{
+    text-align:center;font-size:clamp(26px,7.4vw,34px);line-height:1.5;
+    color:var(--ink-soft);
+  }
+  .js .ln{clip-path:inset(0 0 0 100%);transition:clip-path .95s cubic-bezier(.42,.04,.22,1), transform .8s ease}
+  .js .ln.in{clip-path:inset(0 0 0 0);transform:none}
+
+  .ps-note{
+    position:relative;margin:1.5em 0 .3em;padding:.75em .95em .8em;
+    border-right:2px solid rgba(147,48,74,.42);
+    background:linear-gradient(270deg, rgba(147,48,74,.055), rgba(147,48,74,0) 78%);
+    color:var(--rose-ink);
+  }
+  .ps-note .hint{display:flex;flex-direction:column;gap:.1em;margin:0}
+  .ps-note .hint .ln{color:var(--rose-ink-soft);font-size:clamp(15px,3.9vw,17px);line-height:1.85}
+  .ps-note .q{
+    margin:.28em 0 0;font-size:clamp(20px,5.4vw,24px);line-height:1.8;
+    color:var(--rose-ink);font-weight:700;
+    clip-path:inset(0 0 0 0);transform:translateY(3px);
+  }
+  .js .ps-note .q{clip-path:inset(0 0 0 100%);transition:clip-path 1.05s cubic-bezier(.42,.04,.22,1), transform .8s ease}
+  .js .ps-note .q.in{clip-path:inset(0 0 0 0);transform:none}
+  .ps-note{opacity:1}
+  .js .ps-note{opacity:0;transition:opacity .7s ease}
+  .js .ps-note.in{opacity:1}
+
+  .seal-mark{
+    width:58px;height:58px;margin:1.9em auto .2em;border-radius:50%;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 34% 28%, #c85166, #8e2338 72%);
+    box-shadow:0 10px 20px -12px rgba(80,20,30,.9), inset 0 -2px 6px rgba(0,0,0,.35), inset 0 2px 5px rgba(255,255,255,.22);
+    opacity:0;transform:scale(1.6) rotate(-8deg);
+  }
+  .seal-mark svg{width:26px;height:26px;fill:rgba(255,238,225,.92)}
+  .js .seal-mark{transition:opacity .45s ease, transform .5s cubic-bezier(.3,1.35,.5,1)}
+  .seal-mark.in{opacity:1;transform:scale(1) rotate(0)}
+
+  .hud{position:fixed;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;
+    display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .hud button{
+    pointer-events:auto;font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;
+    color:rgba(246,234,210,.82);background:rgba(255,240,215,.07);
+    border:1px solid rgba(246,234,210,.18);border-radius:999px;padding:9px 15px;
+    transition:opacity .5s ease, transform .15s ease, background .2s ease;cursor:pointer;
+    -webkit-backdrop-filter:none;
+  }
+  .hud button:active{transform:scale(.96);background:rgba(255,240,215,.14)}
+  .hud button.hide{opacity:0;pointer-events:none}
+  #replay{visibility:hidden;opacity:0}
+  #replay.show{visibility:visible;opacity:1}
+
+  .no-js .envelope{display:none}
+  .no-js .letter{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion: reduce){
+    .js .ln,.js .ps-note .q{clip-path:inset(0 0 0 0);transform:none;transition:none}
+    .js .ps-note,.seal-mark{opacity:1;transform:none;transition:none}
+    .env-hint{animation:none}
+  }
+</style>
+</head>
+<body class="no-js">
+<div class="desk" aria-hidden="true"></div>
+
+<main>
+  <button class="envelope" id="envelope" type="button" aria-label="افتح الجواب">
+    <span class="env-body"></span>
+    <span class="env-flap"></span>
+    <span class="env-seal" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.4-4.5-9.2-9.1C1.3 8.1 3.5 4.9 6.8 4.9c2 0 3.5 1.1 4.2 2.4l1 1.8 1-1.8c.7-1.3 2.2-2.4 4.2-2.4 3.3 0 5.5 3.2 4 7C19.4 16.5 12 21 12 21z"/></svg>
+    </span>
+    <span class="env-hint">افتح الجواب</span>
+  </button>
+
+  <article class="letter" id="letter">
+    <span class="crease c1" aria-hidden="true"></span>
+    <span class="crease c2" aria-hidden="true"></span>
+    <div class="stream" id="stream"></div>
+    <div id="ps"></div>
+    <div class="seal-mark" id="sealmark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.4-4.5-9.2-9.1C1.3 8.1 3.5 4.9 6.8 4.9c2 0 3.5 1.1 4.2 2.4l1 1.8 1-1.8c.7-1.3 2.2-2.4 4.2-2.4 3.3 0 5.5 3.2 4 7C19.4 16.5 12 21 12 21z"/></svg>
+    </div>
+  </article>
+</main>
+
+<div class="hud">
+  <button id="skip" type="button" class="hide">تخطي</button>
+  <button id="replay" type="button">اقراها تاني</button>
+</div>
+
+<script>
+/* ============================================================
+   النص: عدّل من هنا. كل سطر في مصفوفة = سطر في الجواب.
+   opening = الرسالة قبل الأسئلة، questions = السؤالين، closing = الخاتمة.
+   ============================================================ */
+const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كبيرة في قلبي بشكل مش عادي 💖"], ["وبعتبرك اختي وصحبتي وحببتي وبنتي 💫", "وإنتِ أول حد بروحله لما أكون مضايق 💖"], ["منذ أن عرفتك… وحتى الآن 🤍"], ["وأنا على يقين إني عمري ما هحب حد بنفس العمق ده 💖", "ولا بنفس الإحساس اللي جوايا ناحيتك 🥺✨"], ["حاسة إن مفيش حد هيكون ليه نفس المكانة في قلبي", "ولا نفس القرب اللي بقيتي فيه 🤍💫"], ["ومن يوم ما دخلتي حياتي…", "وأنتِ لحد دلوقتي أفضل حاجة حصلتلي 💖👑"], ["وعايز أقولك حاجة من قلبي بجد 🤍"], ["إنتِ مش مجرد حد في حياتي…", "إنتِ من الحاجات اللي مينفعش تبقى مجرد ذكرى 💖"], ["وجودك في حياتي بيفرق معايا وبيصلّح حاجات كتير جوايا 🥺✨", "وغيابك أكيد هيفرق معايا بشكل كبير 🤍"], ["علشان كده… بحب وجودك يفضل دايمًا في حياتي 🌸💖"]], "questions": [{"hint": ["وقبل ما أختم كلامي… 🤍", "عايز أسألك سؤال صغير كده 😅💭"], "ask": "متى آخر مرة حسّيتي إنك محظوظة عشاني؟ 💖👀"}, {"hint": ["وكمان سؤال على السريع كده 😂💭"], "ask": "إنتِ حلوة كده… إزاي؟ 😍💖"}], "closing": ["معلش يمكن الرسالة كبيرة شوية 😅💖", "بس طلعت كل اللي جوايا…", "وانتي تستاهلي دا كله وأكتر بكثير 🤍👑✨"]};
+/* ============================================================ */
+
+(function(){
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.remove('no-js');
+  document.documentElement.classList.add('js');
+
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  const stream = document.getElementById('stream');
+  const psWrap = document.getElementById('ps');
+  const sealMark = document.getElementById('sealmark');
+  const skipBtn = document.getElementById('skip');
+  const replayBtn = document.getElementById('replay');
+  const HAS_LETTER = /[\u0620-\u064A]/;
+
+  let steps = [], timers = [], opened = false, done = false;
+
+  function el(tag, cls, text){
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function build(){
+    stream.innerHTML = '';
+    psWrap.innerHTML = '';
+    sealMark.classList.remove('in');
+    replayBtn.classList.remove('show');
+    steps = [];
+
+    LETTER.opening.forEach(function(para){
+      const box = el('div', 'para');
+      stream.appendChild(box);
+      para.forEach(function(line){
+        const p = el('p', 'ln' + (HAS_LETTER.test(line) ? '' : ' solo'), line);
+        box.appendChild(p);
+        steps.push({ node: p, kind: 'line' });
+      });
+      steps[steps.length - 1].gap = true;
+    });
+
+    LETTER.questions.forEach(function(q){
+      const card = el('div', 'ps-note');
+      const hint = el('p', 'hint');
+      q.hint.forEach(function(h){ hint.appendChild(el('span', 'ln', h)); });
+      const ask = el('p', 'q', q.ask);
+      card.appendChild(hint);
+      card.appendChild(ask);
+      psWrap.appendChild(card);
+      steps.push({ node: card, ask: ask, hints: hint.children, kind: 'ps' });
+    });
+
+    const closeBox = el('div', 'para');
+    closeBox.style.marginTop = '1.5em';
+    stream.appendChild(closeBox);
+    LETTER.closing.forEach(function(line){
+      const p = el('p', 'ln', line);
+      closeBox.appendChild(p);
+      steps.push({ node: p, kind: 'line' });
+    });
+    steps.push({ node: sealMark, kind: 'seal' });
+  }
+
+  function show(step){
+    step.node.classList.add('in');
+    if (step.hints) Array.prototype.forEach.call(step.hints, function(h){ h.classList.add('in'); });
+    if (step.ask) step.ask.classList.add('in');
+  }
+
+  function nudge(){
+    if (done) return;
+    const room = document.body.scrollHeight - innerHeight - scrollY;
+    if (room < innerHeight * 0.85) scrollTo({ top: document.body.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  function startWriting(){
+    if (done) return;
+    build();
+    skipBtn.classList.remove('hide');
+    if (reduced){ finish(true); return; }
+    let t = 520;
+    steps.forEach(function(step){
+      timers.push(setTimeout(function(){ show(step); nudge(); }, t));
+      t += step.kind === 'ps' ? 1500 : (step.kind === 'seal' ? 800 : 690);
+      if (step.gap) t += 340;
+    });
+    timers.push(setTimeout(function(){ finish(false); }, t + 300));
+  }
+
+  function finish(instant){
+    timers.forEach(clearTimeout); timers = [];
+    done = true;
+    letter.classList.add('open');
+    steps.forEach(show);
+    skipBtn.classList.add('hide');
+    replayBtn.classList.add('show');
+    if (!instant) scrollTo({ top: document.body.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  function openEnvelope(){
+    if (opened) return;
+    opened = true;
+    envelope.classList.add('opening');
+    if (reduced){
+      envelope.classList.add('gone');
+      letter.classList.add('open');
+      startWriting();
+      return;
+    }
+    setTimeout(function(){ envelope.classList.add('gone'); }, 420);
+    setTimeout(function(){ letter.classList.add('open'); }, 620);
+    setTimeout(startWriting, 1150);
+  }
+
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
+  });
+  skipBtn.addEventListener('click', function(){ finish(false); });
+  replayBtn.addEventListener('click', function(){
+    done = false;
+    scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    setTimeout(startWriting, reduced ? 0 : 320);
+  });
+
+  /* if the page is opened with #open or JS already ran, don't strand the reader */
+  build();
+  if (reduced) { opened = true; envelope.classList.add('gone'); letter.classList.add('open'); startWriting(); }
+  else if (location.hash === '#read') openEnvelope();
+})();
+</script>
+</body>
+</html>
