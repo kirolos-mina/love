@@ -265,7 +265,7 @@
   </article>
 </main>
 
-<audio id="track" src="music.mp3" preload="metadata" loop playsinline></audio>
+<audio id="track" loop playsinline preload="auto"></audio>
 
 <div class="hud">
   <button id="music" type="button" aria-pressed="false">🎵 موسيقى</button>
@@ -365,31 +365,107 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     else if (!raf) draw();
   });
 
-  /* ---------- optional music (music.mp3 in the repo) ---------- */
+  /* ---------- الموسيقى: الأغنية مضمّنة في song.js (base64) ---------- */
   const track = document.getElementById('track');
-  let musicReady = false;
+  let songState = 'idle';        // idle | loading | ready | error
+  let songWaiters = [];
+  let muted = false;
 
-  function refreshMusicBtn(){
-    if (musicReady && opened) musicBtn.classList.add('show');
-    else musicBtn.classList.remove('show');
+  function decodeSong(b64){
+    const bin = atob(b64);
+    const len = bin.length;
+    const buf = new Uint8Array(len);
+    for (let i = 0; i < len; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: 'audio/mp4' });
   }
-  ['loadedmetadata','canplay','canplaythrough'].forEach(function(ev){
-    track.addEventListener(ev, function(){ musicReady = true; refreshMusicBtn(); });
+
+  function paintMusicBtn(){
+    if (!opened || songState !== 'ready'){ musicBtn.classList.remove('show'); return; }
+    musicBtn.textContent = muted ? '\uD83D\uDD07 الصوت مقفول' : '\uD83D\uDD0A الصوت شغال';
+    musicBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    musicBtn.classList.add('show');
+  }
+
+  const SONG_PARTS = 6;
+
+  function loadSong(cb){
+    if (songState === 'ready'){ if (cb) cb(true); return; }
+    if (songState === 'error'){ if (cb) cb(false); return; }
+    if (cb) songWaiters.push(cb);
+    if (songState === 'loading') return;
+    songState = 'loading';
+    let left = SONG_PARTS, dead = false;
+    function settle(ok){
+      const w = songWaiters; songWaiters = [];
+      w.forEach(function(f){ try{ f(ok); }catch(e){} });
+      if (ok) paintMusicBtn(); else musicBtn.classList.remove('show');
+    }
+    function done(){
+      if (dead) return;
+      try{
+        const arr = window.SONG_PARTS || [];
+        const b64 = arr.join('');
+        window.SONG_PARTS = null;
+        if (b64.length < 1000) throw new Error('no data');
+        track.src = URL.createObjectURL(decodeSong(b64));
+        songState = 'ready';
+      } catch(e){ songState = 'error'; }
+      settle(songState === 'ready');
+    }
+    for (let i = 1; i <= SONG_PARTS; i++){
+      const s = document.createElement('script');
+      s.src = 'song' + i + '.js';
+      s.async = true;
+      s.onload = function(){ if (--left === 0) done(); };
+      s.onerror = function(){
+        if (dead) return;
+        dead = true; songState = 'error'; settle(false);
+      };
+      document.head.appendChild(s);
+    }
+  }
+
+  function fadeIn(){
+    let v = 0;
+    track.volume = 0;
+    const step = setInterval(function(){
+      v += 0.05;
+      if (v >= 0.55){ track.volume = 0.55; clearInterval(step); }
+      else track.volume = v;
+    }, 90);
+  }
+
+  function startMusic(){
+    loadSong(function(ok){
+      if (!ok) return;
+      muted = false;
+      track.muted = false;
+      if (!track.paused){ paintMusicBtn(); return; }
+      const p = track.play();
+      if (p && p.then) p.then(fadeIn, function(){ paintMusicBtn(); });
+      else fadeIn();
+      paintMusicBtn();
+    });
+  }
+
+  /* تحميل مسبق في الخلفية: الصفحة تفتح الأول، والأغنية تتحمّل بعدها بهدوء */
+  function prefetchSong(){ if (songState === 'idle') loadSong(null); }
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    addEventListener(ev, prefetchSong, { passive: true, once: true });
   });
-  track.addEventListener('error', function(){ musicReady = false; musicBtn.classList.remove('show'); });
+  if ('requestIdleCallback' in window) requestIdleCallback(prefetchSong, { timeout: 1500 });
+  else setTimeout(prefetchSong, 1200);
 
   musicBtn.addEventListener('click', function(){
-    if (!musicReady) return;
+    if (songState !== 'ready'){ startMusic(); return; }
     if (track.paused){
-      const p = track.play();
-      if (p && p.catch) p.catch(function(){});
-      musicBtn.textContent = '\u23F8 \u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649';
-      musicBtn.setAttribute('aria-pressed', 'true');
-    } else {
-      track.pause();
-      musicBtn.textContent = '\uD83C\uDFB5 \u0645\u0648\u0633\u064A\u0642\u0649';
-      musicBtn.setAttribute('aria-pressed', 'false');
+      muted = false; track.muted = false;
+      const p = track.play(); if (p && p.catch) p.catch(function(){});
+      paintMusicBtn(); return;
     }
+    muted = !muted;
+    track.muted = muted;
+    paintMusicBtn();
   });
 
   /* ---------- the letter ---------- */
@@ -482,7 +558,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     steps.forEach(show);
     skipBtn.classList.add('hide');
     replayBtn.classList.add('show');
-    refreshMusicBtn();
+    paintMusicBtn();
     if (!instant) scrollTo({ top: document.body.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
   }
 
@@ -490,7 +566,7 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     if (opened) return;
     opened = true;
     envelope.classList.add('opening');
-    refreshMusicBtn();
+    startMusic();
     if (reduced){
       envelope.classList.add('gone');
       letter.classList.add('open');
