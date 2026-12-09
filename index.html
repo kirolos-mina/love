@@ -379,11 +379,16 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
     return new Blob([buf], { type: 'audio/mp4' });
   }
 
+  let playing = false;
+  track.addEventListener('playing', function(){ playing = true; paintMusicBtn(); });
+  track.addEventListener('pause', function(){ playing = false; paintMusicBtn(); });
+
   function paintMusicBtn(){
     if (!opened || songState !== 'ready'){ musicBtn.classList.remove('show'); return; }
-    musicBtn.textContent = muted ? '\uD83D\uDD07 الصوت' : '\uD83D\uDD0A الصوت';
-    musicBtn.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
-    musicBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    const on = playing && !muted;
+    musicBtn.textContent = on ? '\uD83D\uDD0A الصوت' : '\uD83D\uDD07 الصوت';
+    musicBtn.setAttribute('aria-label', on ? 'كتم الصوت' : 'تشغيل الصوت');
+    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     musicBtn.classList.add('show');
   }
 
