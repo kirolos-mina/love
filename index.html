@@ -381,7 +381,8 @@ const LETTER = {"opening": [["🤍", "والحد اللي ليه مكانة كب
 
   function paintMusicBtn(){
     if (!opened || songState !== 'ready'){ musicBtn.classList.remove('show'); return; }
-    musicBtn.textContent = muted ? '\uD83D\uDD07 الصوت مقفول' : '\uD83D\uDD0A الصوت شغال';
+    musicBtn.textContent = muted ? '\uD83D\uDD07 الصوت' : '\uD83D\uDD0A الصوت';
+    musicBtn.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
     musicBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
     musicBtn.classList.add('show');
   }
